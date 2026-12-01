@@ -33,6 +33,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Metro bundles for Android and iOS: catches mobile resolution errors without a device.
+      - run: pnpm --filter @devhub/mobile export
       - run: pnpm audit --audit-level high
 
   api-integration:

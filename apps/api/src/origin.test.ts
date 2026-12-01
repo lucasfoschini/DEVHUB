@@ -3,10 +3,10 @@ import { test } from 'node:test'
 import type { NextFunction, Request, Response } from 'express'
 import { requireSameOrigin } from './origin.ts'
 
-function run(method: string, origin?: string) {
+function run(method: string, origin?: string, authorization?: string) {
   let status = 0
   let passed = false
-  const req = { method, headers: origin ? { origin } : {} } as Request
+  const req = { method, headers: { origin, authorization } } as Request
   const res = {
     status(code: number) {
       status = code
@@ -31,4 +31,9 @@ test('POST from another origin is rejected', () => {
 
 test('POST without Origin is rejected', () => {
   assert.deepEqual(run('DELETE'), { status: 403, passed: false })
+})
+
+test('POST with a bearer token passes without Origin (native clients)', () => {
+  assert.equal(run('POST', undefined, 'Bearer abc').passed, true)
+  assert.deepEqual(run('POST', undefined, 'Basic abc'), { status: 403, passed: false })
 })

@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "DevHub",
+    "slug": "devhub",
+    "scheme": "devhub",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "../desktop/src-tauri/icons/icon.png",
+    "ios": { "bundleIdentifier": "dev.devhub.mobile", "supportsTablet": true },
+    "android": { "package": "dev.devhub.mobile" }
+  }
+}

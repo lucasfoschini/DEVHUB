@@ -54,3 +54,32 @@ test('sign-out revokes the session server-side', async () => {
   // Replaying the old cookie must fail: the session row is gone, not just the browser cookie.
   assert.equal((await me(cookie)).status, 401)
 })
+
+test('native client: devhub:// sign-in, then bearer token without cookie', async () => {
+  const email = `bearer-${Date.now()}@devhub.test`
+  await fetch(`${BASE}/auth/sign-up/email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    body: JSON.stringify({ name: 'Bearer', email, password: PASSWORD }),
+  })
+  // The app sends its scheme as Origin, never the web origin (it may reach a LAN address).
+  const res = await fetch(`${BASE}/auth/sign-in/email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'devhub://' },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  })
+  assert.equal(res.status, 200)
+  const token = res.headers.get('set-auth-token')
+  assert.ok(token, 'set-auth-token header')
+  const auth = { Authorization: `Bearer ${token}` }
+  const me = await fetch(`${BASE}/me`, { headers: auth })
+  assert.equal(me.status, 200)
+  const created = await fetch(`${BASE}/projects`, {
+    method: 'POST',
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Do celular' }),
+  })
+  assert.equal(created.status, 201)
+  const bad = await fetch(`${BASE}/me`, { headers: { Authorization: 'Bearer nope' } })
+  assert.equal(bad.status, 401)
+})

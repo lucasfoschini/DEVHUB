@@ -25,7 +25,8 @@ Phase 8 (MASTER_PLAN §38) asks for a mobile app with adapted navigation, monito
   - Saúde: monitors with 24 h uptime, P95 and "Verificar agora". This is member or above, and the only write besides marking alerts read.
   - AI: the prompt library, read-only.
   - Alertas: opened from the bell.
-  - Mais: workspace switching and sign-out. Data refreshes on pull, every 30 s and on return to the foreground, only while the app is open.
+  - Mais: workspace switching and sign-out.
+- Data refreshes on pull, every 30 s and on return to the foreground, only while the app is open.
 - The API client (`src/client.ts`) has no React Native imports, so `node --test` covers it. ADR 0009 planned a shared client package once a second client existed. It is not extracted: the CLI builds with `tsc` for Node and stores a cookie, while the app runs through Metro and stores a bearer token. They share only `fetch`. Monitor error labels are duplicated from the web app (marked `shortcut:`).
 
 ## Consequences
@@ -33,4 +34,4 @@ Phase 8 (MASTER_PLAN §38) asks for a mobile app with adapted navigation, monito
 - No push notifications. Expo push needs an EAS project and an Expo account, which only the user can create. Alerts appear when the app is opened.
 - No store build, signing or icons beyond the desktop icon. The app runs in Expo Go (`pnpm --filter @devhub/mobile start`). On the local network the web dev server must listen on the LAN (`pnpm --filter @devhub/web dev --host`), which exposes it to that network.
 - Over plain http outside the local network the password would travel unencrypted. The sign-in screen warns when the address is not local and not https.
-- Projects, Git, deploys and module editing stay in the web app.
+- Creating or editing anything except monitor checks and alert read state stays in the web app, as do Git and deploy screens.

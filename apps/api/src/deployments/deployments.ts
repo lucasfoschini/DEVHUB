@@ -162,6 +162,6 @@ export class DeploymentsController {
 
   @Get()
   async list(@Req() req: AuthedRequest) {
-    return this.deployments.list((await this.workspaces.personal(req.auth.user.id)).id)
+    return this.deployments.list((await this.workspaces.current(req)).id)
   }
 }

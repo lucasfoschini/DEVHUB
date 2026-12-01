@@ -129,7 +129,7 @@ const OVERVIEW = {
 }
 const ME = {
   user: { id: 'u1', name: 'Auditoria', email: 'audit@devhub.test' },
-  workspace: { id: 'w1', name: 'Pessoal', role: 'owner' },
+  workspace: { id: 'w1', name: 'Pessoal', role: 'owner', personal: true },
 }
 
 async function axe(page: Page, label: string) {

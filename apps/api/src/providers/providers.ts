@@ -16,6 +16,7 @@ import {
   ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import { z } from 'zod'
 import { AuditService } from '../audit/audit.service.js'
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js'
@@ -469,8 +470,9 @@ export class ProvidersController {
     private readonly workspaces: WorkspacesService,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   @Get()
@@ -482,14 +484,23 @@ export class ProvidersController {
   async connect(@Req() req: AuthedRequest, @Param('provider') p: string, @Body() body: unknown) {
     const provider = parse(providerParam, p)
     const { token } = parse(connectBody, body)
-    return this.providers.connect(await this.workspaceId(req), req.auth.user.id, provider, token)
+    return this.providers.connect(
+      await this.workspaceId(req, 'admin'),
+      req.auth.user.id,
+      provider,
+      token,
+    )
   }
 
   @Delete(':provider')
   @HttpCode(204)
   async disconnect(@Req() req: AuthedRequest, @Param('provider') p: string) {
     const provider = parse(providerParam, p)
-    await this.providers.disconnect(await this.workspaceId(req), req.auth.user.id, provider)
+    await this.providers.disconnect(
+      await this.workspaceId(req, 'admin'),
+      req.auth.user.id,
+      provider,
+    )
   }
 
   @Get('render/services/:id/logs')

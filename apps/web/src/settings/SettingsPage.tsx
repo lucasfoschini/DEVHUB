@@ -5,6 +5,7 @@ import { inputClass, primaryButton, secondaryButton } from '../components/formSt
 import { DeviceSettings } from '../agent/Devices'
 import { ProviderKeys } from '../providers/ProviderPanels'
 import { request, useSession } from '../session'
+import { TeamSettings } from './Team'
 
 interface SessionRow {
   id: string
@@ -26,10 +27,10 @@ const KIND_LABEL: Record<string, { label: string; hint: string }> = {
 
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
-function Section(props: { title: string; description?: string; children: ReactNode }) {
+function Section(props: { id?: string; title: string; description?: string; children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="mt-8 first:mt-0">
+    <section id={props.id} aria-labelledby={id} className="mt-8 scroll-mt-16 first:mt-0">
       <h2 id={id} className="text-headline">
         {props.title}
       </h2>
@@ -376,6 +377,13 @@ export function SettingsPage() {
           barra superior.
         </p>
       </header>
+      <Section
+        id="equipe"
+        title="Equipe"
+        description="Workspaces, membros, papéis e convites. Leitores só consultam; membros editam; admins gerenciam pessoas, integrações e computadores."
+      >
+        <TeamSettings />
+      </Section>
       <Section title="Perfil">
         <Profile />
       </Section>

@@ -10,6 +10,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js'
 import { parse } from '../validation.js'
 import { WorkspacesService } from '../workspaces/workspaces.service.js'
@@ -24,8 +25,9 @@ export class MonitorsController {
     private readonly workspaces: WorkspacesService,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   @Get()

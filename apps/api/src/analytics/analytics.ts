@@ -85,7 +85,7 @@ export class AnalyticsController {
   @Get()
   async get(@Req() req: AuthedRequest, @Query() raw: unknown) {
     const { days } = parse(query, raw)
-    const ws = (await this.workspaces.personal(req.auth.user.id)).id
+    const ws = (await this.workspaces.current(req)).id
     return this.analytics.get(ws, Number(days))
   }
 }

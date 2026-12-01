@@ -10,6 +10,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import { z } from 'zod'
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js'
 import { parse } from '../validation.js'
@@ -30,8 +31,9 @@ export class NotificationsController {
     private readonly workspaces: WorkspacesService,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   @Get()
@@ -43,13 +45,13 @@ export class NotificationsController {
   @Post('read-all')
   @HttpCode(200)
   async readAll(@Req() req: AuthedRequest) {
-    return this.notifications.markRead(await this.workspaceId(req))
+    return this.notifications.markRead(await this.workspaceId(req, 'viewer'))
   }
 
   @Post(':id/read')
   @HttpCode(200)
   async read(@Req() req: AuthedRequest, @Param('id') id: string) {
-    return this.notifications.markRead(await this.workspaceId(req), parse(z.uuid(), id))
+    return this.notifications.markRead(await this.workspaceId(req, 'viewer'), parse(z.uuid(), id))
   }
 
   @Get('preferences')
@@ -60,6 +62,10 @@ export class NotificationsController {
   @Put('preferences')
   async setPreferences(@Req() req: AuthedRequest, @Body() body: unknown) {
     const { muted } = parse(preferences, body)
-    return this.notifications.setMuted(await this.workspaceId(req), req.auth.user.id, muted)
+    return this.notifications.setMuted(
+      await this.workspaceId(req, 'admin'),
+      req.auth.user.id,
+      muted,
+    )
   }
 }

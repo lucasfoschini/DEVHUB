@@ -63,7 +63,7 @@ export function AppShell() {
   const [theme, setTheme] = useThemePref()
   const [material, setMaterial] = useMaterialPref()
   const navigate = useNavigate()
-  const { signOut } = useSession()
+  const { signOut, workspace } = useSession()
   const tier = useTier()
   const { pathname } = useLocation()
   const module = (useMatches().at(-1)?.handle as RouteHandle | undefined)?.module
@@ -285,7 +285,10 @@ export function AppShell() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Toolbar
-            crumbs={[{ label: 'Pessoal' }, { label: module?.label ?? 'Página não encontrada' }]}
+            crumbs={[
+              { label: workspace.name },
+              { label: module?.label ?? 'Página não encontrada' },
+            ]}
             scrolled={scrolled}
             notice={notice}
             onCopyLink={() => void copyLink()}

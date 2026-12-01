@@ -19,6 +19,7 @@ import {
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import type { Request, Response } from 'express'
 import { z } from 'zod'
 import { AuditService } from '../audit/audit.service.js'
@@ -378,8 +379,9 @@ export class DevicesController {
     private readonly workspaces: WorkspacesService,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   @Get()
@@ -389,21 +391,25 @@ export class DevicesController {
 
   @Post('pairings')
   async pairing(@Req() req: AuthedRequest) {
-    return this.agent.createPairing(await this.workspaceId(req), req.auth.user.id)
+    return this.agent.createPairing(await this.workspaceId(req, 'admin'), req.auth.user.id)
   }
 
   @Patch(':id')
   @HttpCode(204)
   async update(@Req() req: AuthedRequest, @Param('id') deviceId: string, @Body() body: unknown) {
     const { capabilities } = parse(updateBody, body)
-    const ws = await this.workspaceId(req)
+    const ws = await this.workspaceId(req, 'admin')
     await this.agent.update(ws, req.auth.user.id, parse(id, deviceId), capabilities)
   }
 
   @Delete(':id')
   @HttpCode(204)
   async revoke(@Req() req: AuthedRequest, @Param('id') deviceId: string) {
-    await this.agent.revoke(await this.workspaceId(req), req.auth.user.id, parse(id, deviceId))
+    await this.agent.revoke(
+      await this.workspaceId(req, 'admin'),
+      req.auth.user.id,
+      parse(id, deviceId),
+    )
   }
 
   @Post(':id/jobs')

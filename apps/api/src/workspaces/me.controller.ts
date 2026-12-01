@@ -46,10 +46,10 @@ export class MeController {
   @Get()
   async me(@Req() req: AuthedRequest) {
     const { user } = req.auth
-    const workspace = await this.workspaces.personal(user.id)
+    const workspace = await this.workspaces.current(req)
     return {
       user: { id: user.id, name: user.name, email: user.email },
-      workspace: { id: workspace.id, name: workspace.name, role: 'owner' as const },
+      workspace,
     }
   }
 

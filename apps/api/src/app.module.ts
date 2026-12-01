@@ -30,6 +30,7 @@ import { ProjectsController } from './projects/projects.controller.js'
 import { ProjectsService } from './projects/projects.service.js'
 import { MeController } from './workspaces/me.controller.js'
 import { WorkspacesService } from './workspaces/workspaces.service.js'
+import { InvitationsController, WorkspacesController } from './workspaces/workspaces.controller.js'
 
 export { ENV }
 
@@ -37,6 +38,8 @@ export { ENV }
   controllers: [
     HealthController,
     MeController,
+    WorkspacesController,
+    InvitationsController,
     ProjectsController,
     MonitorsController,
     IntegrationsController,

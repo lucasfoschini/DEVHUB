@@ -13,6 +13,7 @@ import { MonitorDetail } from './monitors/MonitorDetail'
 import { GitCenterPage } from './git/GitCenterPage'
 import { OverviewPage } from './overview/OverviewPage'
 import { SettingsPage } from './settings/SettingsPage'
+import { InvitePage } from './settings/Team'
 import { AiCenterPage } from './ai/AiCenterPage'
 import { AnalyticsPage } from './analytics/AnalyticsPage'
 import { AutomationsPage } from './automations/AutomationsPage'
@@ -66,6 +67,11 @@ const router = createBrowserRouter([
         path: 'observability/:id',
         element: <MonitorDetail />,
         handle: { module: moduleAt('/observability') } satisfies RouteHandle,
+      },
+      {
+        path: 'invite/:token',
+        element: <InvitePage />,
+        handle: { module: moduleAt('/settings') } satisfies RouteHandle,
       },
       { path: '*', element: <NotFound /> },
     ],

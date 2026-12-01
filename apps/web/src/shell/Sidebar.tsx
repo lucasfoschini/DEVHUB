@@ -4,6 +4,7 @@ import { Tooltip } from 'radix-ui'
 import { Terminal } from 'lucide-react'
 import { groups, modules, type ModuleDef } from '../nav'
 import { SIDEBAR, type DockedMode } from './sidebarSize'
+import { WorkspaceSwitcher } from './WorkspaceSwitcher'
 
 interface Props {
   mode: DockedMode
@@ -26,7 +27,7 @@ function Brand({ compact }: { compact: boolean }) {
       {!compact && (
         <span className="min-w-0">
           <span className="block text-headline leading-5">DevHub</span>
-          <span className="block truncate text-caption text-secondary">Workspace pessoal</span>
+          <WorkspaceSwitcher />
         </span>
       )}
     </div>

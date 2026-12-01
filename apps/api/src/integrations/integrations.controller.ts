@@ -1,4 +1,5 @@
 import { Controller, Delete, Get, Inject, Query, Req, Res, UseGuards } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import type { Response } from 'express'
 import { z } from 'zod'
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js'
@@ -32,8 +33,9 @@ export class IntegrationsController {
     @Inject(ENV_TOKEN) private readonly env: Env,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   private cookie(value: string, maxAge: number) {
@@ -48,7 +50,8 @@ export class IntegrationsController {
 
   /** Top-level navigation from the web app: sets the state cookie and redirects to GitHub. */
   @Get('github/connect')
-  connect(@Query() query: unknown, @Res() res: Response) {
+  async connect(@Req() req: AuthedRequest, @Query() query: unknown, @Res() res: Response) {
+    await this.workspaceId(req, 'admin')
     const { access } = parse(startQuery, query)
     const { url, cookieValue } = this.github.start(access)
     res.setHeader('Set-Cookie', this.cookie(cookieValue, 600))
@@ -66,7 +69,7 @@ export class IntegrationsController {
     let outcome = 'connected'
     try {
       await this.github.complete(
-        await this.workspaceId(req),
+        await this.workspaceId(req, 'admin'),
         req.auth.user.id,
         { code: query.code, state: query.state },
         readCookie(req.headers.cookie, COOKIE),
@@ -79,6 +82,6 @@ export class IntegrationsController {
 
   @Delete('github')
   async disconnect(@Req() req: AuthedRequest) {
-    return this.github.disconnect(await this.workspaceId(req), req.auth.user.id)
+    return this.github.disconnect(await this.workspaceId(req, 'admin'), req.auth.user.id)
   }
 }

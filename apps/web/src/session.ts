@@ -1,8 +1,16 @@
 import { createContext, use } from 'react'
 
+export type Role = 'owner' | 'admin' | 'member' | 'viewer'
+export const ROLE_LABEL: Record<Role, string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  member: 'Membro',
+  viewer: 'Leitor',
+}
+
 export interface Me {
   user: { id: string; name: string; email: string }
-  workspace: { id: string; name: string; role: 'owner' }
+  workspace: { id: string; name: string; role: Role; personal: boolean }
 }
 
 export interface SessionValue extends Me {
@@ -33,3 +41,17 @@ export async function request<T = unknown>(method: string, path: string, body?: 
 }
 
 export const postJson = (path: string, body: unknown) => request('POST', path, body)
+
+/** Makes `workspaceId` this session's active workspace and reloads the app on `to`, so no
+ *  screen keeps data or ids from the previous one. */
+export async function switchWorkspace(workspaceId: string, to = '/') {
+  const res = await request('POST', '/api/workspaces/active', { workspaceId })
+  if (res.ok) reloadAt(to)
+  return res
+}
+
+/** Full reload at `to`. `location.assign` alone skips the reload when only the hash changes. */
+export function reloadAt(to: string) {
+  window.history.replaceState(null, '', to)
+  window.location.reload()
+}

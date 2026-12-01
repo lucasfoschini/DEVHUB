@@ -17,6 +17,10 @@ export function createAuth(prisma: PrismaClient, env: Env, audit: Audit) {
     trustedOrigins: [env.webOrigin],
     emailAndPassword: { enabled: true, minPasswordLength: 12 },
     telemetry: { enabled: false },
+    // Phase 9: the workspace picked in this session; set by the API, never by the client body.
+    session: {
+      additionalFields: { activeWorkspaceId: { type: 'string', required: false, input: false } },
+    },
     databaseHooks: {
       user: {
         create: {

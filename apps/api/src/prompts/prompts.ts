@@ -14,6 +14,7 @@ import {
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common'
+import type { Role } from '../generated/prisma/enums.js'
 import { z } from 'zod'
 import { AuditService } from '../audit/audit.service.js'
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js'
@@ -120,8 +121,9 @@ export class PromptsController {
     private readonly workspaces: WorkspacesService,
   ) {}
 
-  private async workspaceId(req: AuthedRequest) {
-    return (await this.workspaces.personal(req.auth.user.id)).id
+  /** Active workspace; `need` raises the role required (see WorkspacesService.current). */
+  private async workspaceId(req: AuthedRequest, need?: Role) {
+    return (await this.workspaces.current(req, need)).id
   }
 
   @Get()

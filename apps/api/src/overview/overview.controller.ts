@@ -13,6 +13,6 @@ export class OverviewController {
 
   @Get()
   async get(@Req() req: AuthedRequest) {
-    return this.overview.get((await this.workspaces.personal(req.auth.user.id)).id)
+    return this.overview.get((await this.workspaces.current(req)).id)
   }
 }

@@ -1,4 +1,4 @@
-import { createContext, use, useEffect, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 import type { Session } from './client'
 
@@ -9,12 +9,21 @@ export interface Me {
   workspace: { id: string; name: string; role: Role; personal: boolean }
 }
 
+export type TabId = 'overview' | 'projects' | 'health' | 'ai' | 'more'
+export type Pushed = 'alerts'
+
 export interface AppValue {
   session: Session
   me: Me
   api: <T>(method: string, path: string, body?: unknown) => Promise<T>
   reloadMe: () => void
   signOut: () => void
+  /** Switches tab (and closes a pushed screen). */
+  go: (tab: TabId) => void
+  /** Opens a screen on top of the tabs, with a back button. */
+  push: (screen: Pushed) => void
+  unread: number
+  refreshUnread: () => void
 }
 
 export const AppContext = createContext<AppValue | null>(null)
@@ -61,15 +70,12 @@ export function useResource<T>(path: string) {
     }
   }, [])
 
-  return {
-    ...state,
-    refreshing,
-    refresh: () => {
-      setRefreshing(true)
-      setTick((n) => n + 1)
-    },
-    reload: () => setTick((n) => n + 1),
-  }
+  const refresh = useCallback(() => {
+    setRefreshing(true)
+    setTick((n) => n + 1)
+  }, [])
+  const reload = useCallback(() => setTick((n) => n + 1), [])
+  return { ...state, refreshing, refresh, reload }
 }
 
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })

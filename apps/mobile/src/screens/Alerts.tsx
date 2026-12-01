@@ -1,8 +1,15 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { View } from 'react-native'
+import {
+  CircleCheck,
+  Info,
+  OctagonAlert,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react-native'
 import { causeLabel, formatDate, useApp, useResource } from '../app-context'
 import { useTheme } from '../theme'
-import { Button, Card, ErrorText, Screen, Status } from '../ui'
+import { Empty, ErrorText, Pill, Row, Screen } from '../ui'
 
 type Severity = 'info' | 'success' | 'warning' | 'critical'
 
@@ -16,17 +23,17 @@ interface Notification {
   createdAt: string
 }
 
-const SEVERITY_LABEL: Record<Severity, string> = {
-  info: 'Informação',
-  success: 'Resolvido',
-  warning: 'Atenção',
-  critical: 'Crítico',
+const ICON: Record<Severity, LucideIcon> = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  critical: OctagonAlert,
 }
 
-/** In-app notifications (the same list as the web bell). Read on open; no push yet. */
+/** In-app notifications (the web bell's list). Opened from the bell; tap marks one read. */
 export function AlertsScreen() {
-  const { s, colors } = useTheme()
-  const { api } = useApp()
+  const { colors } = useTheme()
+  const { api, refreshUnread } = useApp()
   const { data, error, refreshing, refresh, reload } = useResource<{
     items: Notification[]
     unread: number
@@ -45,49 +52,63 @@ export function AlertsScreen() {
     try {
       await api('POST', path)
       reload()
+      refreshUnread()
     } catch (e) {
       setActionError((e as Error).message)
     }
   }
 
   return (
-    <Screen title="Alertas" refreshing={refreshing} onRefresh={refresh}>
+    <Screen
+      title="Alertas"
+      subtitle={data ? `${data.unread} não lido${data.unread === 1 ? '' : 's'}` : undefined}
+      action={
+        data && data.unread > 0 ? (
+          <Pill
+            label="Marcar lidos"
+            accessibilityLabel={`Marcar ${data.unread} alertas como lidos`}
+            onPress={() => void markRead('/notifications/read-all')}
+          />
+        ) : undefined
+      }
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
       <ErrorText error={error ?? actionError} />
-      {data && data.unread > 0 && (
-        <Button
-          kind="secondary"
-          label={`Marcar ${data.unread} como lidos`}
-          onPress={() => void markRead('/notifications/read-all')}
-        />
+      {data?.items.length === 0 ? (
+        <Empty>Nenhum alerta.</Empty>
+      ) : (
+        <View>
+          {data?.items.map((n, i) => {
+            const body = n.kind === 'monitor.down' ? causeLabel(n.body) : n.body
+            return (
+              <Row
+                key={n.id}
+                icon={ICON[n.severity]}
+                iconColor={color[n.severity]}
+                title={n.title}
+                subtitle={[body, formatDate(n.createdAt)].filter(Boolean).join(' · ')}
+                trailing={
+                  n.readAt ? undefined : (
+                    <View
+                      accessibilityLabel="Não lido"
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: colors.accentText,
+                      }}
+                    />
+                  )
+                }
+                onPress={n.readAt ? undefined : () => void markRead(`/notifications/${n.id}/read`)}
+                accessibilityHint={n.readAt ? undefined : 'Marca como lido'}
+                last={i === data.items.length - 1}
+              />
+            )
+          })}
+        </View>
       )}
-      {data?.items.length === 0 && (
-        <Card>
-          <Text style={s.secondary}>Nenhum alerta.</Text>
-        </Card>
-      )}
-      {data?.items.map((n) => (
-        <Pressable
-          key={n.id}
-          accessibilityRole="button"
-          accessibilityHint={n.readAt ? undefined : 'Marca como lido'}
-          disabled={n.readAt !== null}
-          onPress={() => void markRead(`/notifications/${n.id}/read`)}
-        >
-          <Card>
-            <View style={s.row}>
-              <Status color={color[n.severity]} label={SEVERITY_LABEL[n.severity]} />
-              {!n.readAt && <Text style={[s.caption, { color: colors.accentText }]}>Novo</Text>}
-            </View>
-            <Text style={s.body}>{n.title}</Text>
-            {n.body ? (
-              <Text style={s.secondary}>
-                {n.kind === 'monitor.down' ? causeLabel(n.body) : n.body}
-              </Text>
-            ) : null}
-            <Text style={s.caption}>{formatDate(n.createdAt)}</Text>
-          </Card>
-        </Pressable>
-      ))}
     </Screen>
   )
 }

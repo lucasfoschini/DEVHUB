@@ -1,67 +1,72 @@
 import { createContext, use } from 'react'
 import { StyleSheet, useColorScheme } from 'react-native'
-import { radius, space, themes, typeScale, type ThemeColors } from '@devhub/design-tokens'
+import { glassAlpha, radius, space, themes, type ThemeColors } from '@devhub/design-tokens'
 
-/** Same tokens as the web app (packages/design-tokens). Text runs one step larger than on the
- *  desktop: body uses the callout size so it stays readable at arm's length. */
-function text(step: keyof typeof typeScale, color: string) {
-  const [fontSize, lineHeight, weight, tracking] = typeScale[step]
-  return {
-    fontSize,
-    lineHeight,
-    fontWeight: String(weight) as '400',
-    letterSpacing: tracking * fontSize,
-    color,
-  }
-}
+/** `#RRGGBB` plus an opacity percentage, for glass fills. */
+export const withAlpha = (hex: string, pct: number) =>
+  `${hex}${Math.round((pct / 100) * 255)
+    .toString(16)
+    .padStart(2, '0')}`
 
-export function makeTheme(colors: ThemeColors) {
+/** Same tokens as the web app (packages/design-tokens), laid out like the "iPhone" mode of
+ *  references/prototypes/devhub-liquid-glass-27.html: large title, divided metric grid, list
+ *  rows with icon tiles, pill buttons and a floating glass tab bar. */
+export function makeTheme(colors: ThemeColors, dark: boolean) {
   return {
+    dark,
     colors,
+    glassFill: withAlpha(colors.glassBase, glassAlpha.balanced.regular),
+    shine: dark ? '#FFFFFF24' : '#FFFFFFB0',
     s: StyleSheet.create({
       screen: { flex: 1, backgroundColor: colors.canvas },
-      content: { padding: space[4], gap: space[4] },
-      card: {
+      content: { paddingHorizontal: space[4], paddingTop: space[2], gap: space[5] },
+      largeTitle: {
+        fontSize: 30,
+        lineHeight: 36,
+        fontWeight: '600',
+        letterSpacing: -1.2,
+        color: colors.textPrimary,
+      },
+      subtitle: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginTop: space[1] },
+      sectionTitle: {
+        fontSize: 17,
+        lineHeight: 22,
+        fontWeight: '600',
+        letterSpacing: -0.3,
+        color: colors.textPrimary,
+      },
+      rowTitle: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: colors.textPrimary },
+      body: { fontSize: 15, lineHeight: 21, color: colors.textPrimary },
+      muted: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+      tiny: { fontSize: 12, lineHeight: 16, color: colors.textSecondary },
+      error: { fontSize: 14, lineHeight: 20, color: colors.error },
+      num: {
+        fontSize: 26,
+        lineHeight: 32,
+        fontWeight: '600',
+        letterSpacing: -1,
+        color: colors.textPrimary,
+        fontVariant: ['tabular-nums'],
+        marginVertical: space[1],
+      },
+      panel: {
         backgroundColor: colors.surface,
         borderColor: colors.borderSubtle,
         borderWidth: StyleSheet.hairlineWidth,
-        borderRadius: radius.surface,
-        padding: space[4],
-        gap: space[2],
+        borderRadius: 11,
+        paddingHorizontal: space[4],
+        paddingVertical: space[1],
       },
-      row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-      title: text('title2', colors.textPrimary),
-      headline: text('headline', colors.textPrimary),
-      body: text('callout', colors.textPrimary),
-      secondary: text('body', colors.textSecondary),
-      caption: text('footnote', colors.textSecondary),
-      error: text('callout', colors.error),
+      divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.borderSubtle },
       input: {
-        ...text('callout', colors.textPrimary),
-        minHeight: 44,
-        borderColor: colors.borderControl,
+        fontSize: 15,
+        color: colors.textPrimary,
+        minHeight: 46,
+        borderColor: colors.borderSubtle,
         borderWidth: 1,
         borderRadius: radius.control,
         paddingHorizontal: space[3],
-        backgroundColor: colors.canvas,
-      },
-      primary: {
-        minHeight: 44,
-        borderRadius: radius.control,
-        backgroundColor: colors.actionPrimary,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: space[4],
-      },
-      primaryText: { ...text('callout', colors.actionPrimaryFg), fontWeight: '600' },
-      secondaryButton: {
-        minHeight: 44,
-        borderRadius: radius.control,
-        borderColor: colors.borderControl,
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: space[4],
+        backgroundColor: colors.raised,
       },
     }),
   }
@@ -69,12 +74,12 @@ export function makeTheme(colors: ThemeColors) {
 
 export type Theme = ReturnType<typeof makeTheme>
 
-const dark = makeTheme(themes.dark)
-const light = makeTheme(themes.light)
+const darkTheme = makeTheme(themes.dark, true)
+const lightTheme = makeTheme(themes.light, false)
 
 export function useSystemTheme() {
-  return useColorScheme() === 'light' ? light : dark
+  return useColorScheme() === 'light' ? lightTheme : darkTheme
 }
 
-export const ThemeContext = createContext<Theme>(dark)
+export const ThemeContext = createContext<Theme>(darkTheme)
 export const useTheme = () => use(ThemeContext)

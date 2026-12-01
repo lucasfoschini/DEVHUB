@@ -24,6 +24,8 @@ export function Glass(props: { style?: StyleProp<ViewStyle>; children: ReactNode
   const { colors, glassFill, shine, dark } = useTheme()
   const [reduce, setReduce] = useState(false)
   useEffect(() => {
+    // iOS reports the setting; Android always answers false; react-native-web lacks the API.
+    if (typeof AccessibilityInfo.isReduceTransparencyEnabled !== 'function') return
     void AccessibilityInfo.isReduceTransparencyEnabled().then(setReduce)
     const sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduce)
     return () => sub.remove()

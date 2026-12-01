@@ -30,6 +30,7 @@ pnpm desktop:dev                        # Tauri window on the running web app (n
 pnpm --filter @devhub/desktop desktop:test   # Rust unit tests
 pnpm --filter @devhub/mobile start          # Expo Go; phone on the LAN needs: pnpm --filter @devhub/web dev --host
 pnpm --filter @devhub/mobile export         # Android + iOS JS bundles (no device needed)
+pnpm --filter @devhub/mobile web            # browser preview on localhost:8082 (needs pnpm dev; layout only)
 pnpm --filter @devhub/cli build && node apps/cli/dist/cli.js help   # devhub CLI
 ```
 

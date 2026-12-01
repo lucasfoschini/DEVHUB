@@ -29,6 +29,12 @@ Phase 8 (MASTER_PLAN §38) asks for a mobile app with adapted navigation, monito
 - Data refreshes on pull, every 30 s and on return to the foreground, only while the app is open.
 - The API client (`src/client.ts`) has no React Native imports, so `node --test` covers it. ADR 0009 planned a shared client package once a second client existed. It is not extracted: the CLI builds with `tsc` for Node and stores a cookie, while the app runs through Metro and stores a bearer token. They share only `fetch`. Monitor error labels are duplicated from the web app (marked `shortcut:`).
 
+- Browser preview for layout checks (`pnpm --filter @devhub/mobile web`, localhost only):
+  - `react-native-web` and `@expo/metro-runtime` are dev dependencies.
+  - `storage.web.ts` keeps the token in sessionStorage.
+  - `metro.config.cjs` proxies `/api` to the local API with `Origin: devhub://`, so the browser needs no CORS. The proxy runs only inside the Metro dev server.
+  - Blur and haptics are approximations there. The phone is still the reference.
+
 ## Consequences
 
 - No push notifications. Expo push needs an EAS project and an Expo account, which only the user can create. Alerts appear when the app is opened.

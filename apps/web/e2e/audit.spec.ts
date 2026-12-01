@@ -418,6 +418,15 @@ for (const theme of THEMES) {
         await axe(page, 'settings')
         await shot(page, `${theme}-${material}-settings`)
       })
+
+      test('viewer role hides create actions', async ({ page }) => {
+        const viewer = { ...ME, workspace: { ...ME.workspace, role: 'viewer', personal: false } }
+        await page.route('**/api/me', (route) => route.fulfill({ json: viewer }))
+        await page.goto('/projects')
+        await expect(page.getByText('Somente leitura')).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Novo projeto' })).toHaveCount(0)
+        await axe(page, 'projects-viewer')
+      })
       test('overlays', async ({ page }) => {
         await page.goto('/')
         // The shell mounts after /api/me resolves; its shortcuts are not bound before.

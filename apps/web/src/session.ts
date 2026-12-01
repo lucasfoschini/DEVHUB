@@ -21,6 +21,9 @@ export interface SessionValue extends Me {
 
 export const SessionContext = createContext<SessionValue | null>(null)
 
+/** Viewers only read; the API refuses their writes, the UI hides the main create actions. */
+export const useCanWrite = () => useSession().workspace.role !== 'viewer'
+
 /** Signed-in user and workspace. Only usable under <SessionGate>. */
 export function useSession() {
   const value = use(SessionContext)

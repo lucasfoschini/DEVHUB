@@ -11,6 +11,8 @@ import {
   type ProjectStatus,
 } from './projects'
 import { inputClass, primaryButton, secondaryButton } from '../components/formStyles'
+import { ReadOnlyNote } from '../components/page'
+import { useCanWrite } from '../session'
 
 type Filter = 'active' | 'all' | ProjectStatus
 
@@ -41,6 +43,7 @@ export function StatusBadge({ status }: { status: ProjectStatus }) {
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' })
 
 export function ProjectsPage() {
+  const canWrite = useCanWrite()
   const [projects, setProjects] = useState<Project[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -80,8 +83,9 @@ export function ProjectsPage() {
           <p className="mt-1 text-callout text-secondary">
             Projetos do workspace, com status e descrição.
           </p>
+          <ReadOnlyNote />
         </div>
-        {!creating && (
+        {!creating && canWrite && (
           <button type="button" className={primaryButton} onClick={() => setCreating(true)}>
             <Plus size={16} aria-hidden /> Novo projeto
           </button>

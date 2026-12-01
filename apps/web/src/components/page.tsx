@@ -1,7 +1,18 @@
 import type { ReactNode } from 'react'
+import { useCanWrite } from '../session'
 import { secondaryButton } from './formStyles'
 
-/** Module page frame: title, one-line purpose, optional primary action. Rises in on mount. */
+/** Shown under a page subtitle when the user's role in the workspace is viewer. */
+export function ReadOnlyNote() {
+  if (useCanWrite()) return null
+  return (
+    <p className="mt-1 text-footnote text-secondary">
+      Somente leitura: seu papel neste workspace é Leitor.
+    </p>
+  )
+}
+
+/** Module page frame: title, one-line purpose, optional primary action (hidden for viewers). */
 export function PageShell(props: {
   title: string
   subtitle: string
@@ -9,6 +20,7 @@ export function PageShell(props: {
   wide?: boolean
   children: ReactNode
 }) {
+  const canWrite = useCanWrite()
   return (
     <div
       className={`mx-auto w-full px-5 py-8 md:px-8 md:py-10 ${props.wide ? 'max-w-6xl' : 'max-w-5xl'}`}
@@ -19,8 +31,9 @@ export function PageShell(props: {
             {props.title}
           </h1>
           <p className="mt-1 text-callout text-secondary">{props.subtitle}</p>
+          <ReadOnlyNote />
         </div>
-        {props.action}
+        {canWrite && props.action}
       </header>
       {props.children}
     </div>

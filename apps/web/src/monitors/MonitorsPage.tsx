@@ -2,6 +2,8 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Plus } from 'lucide-react'
 import { inputClass, primaryButton, secondaryButton } from '../components/formStyles'
+import { ReadOnlyNote } from '../components/page'
+import { useCanWrite } from '../session'
 import { listProjects, type Project } from '../projects/projects'
 import {
   createMonitor,
@@ -39,6 +41,7 @@ export function Observed({ value }: { value: string | null }) {
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 export function MonitorsPage() {
+  const canWrite = useCanWrite()
   const [monitors, setMonitors] = useState<Monitor[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -68,8 +71,9 @@ export function MonitorsPage() {
           <p className="mt-1 text-callout text-secondary">
             Monitores HTTP. Valores observados nas últimas 24 horas.
           </p>
+          <ReadOnlyNote />
         </div>
-        {!creating && (
+        {!creating && canWrite && (
           <button type="button" className={primaryButton} onClick={() => setCreating(true)}>
             <Plus size={16} aria-hidden /> Novo monitor
           </button>

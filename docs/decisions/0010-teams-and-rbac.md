@@ -20,6 +20,6 @@ Phase 9 (MASTER_PLAN §38) asks for teams, invitations and RBAC. Until now every
 
 - Switching workspace reloads the web app, so no screen keeps ids from the previous one.
 - Notification read state is per workspace, not per user: one member marking an item read marks it for everyone.
-- The web UI does not hide write controls from viewers yet. The API refuses those writes with a clear 403 message.
+- Viewers see a "Somente leitura" note and no main create action on module pages (`PageShell`, Projects, Observability). Row-level edit and delete controls stay visible; the API refuses those writes with a clear 403 message.
 - Removing a last owner is checked with count-then-write. Two owners demoting each other at the same moment could both pass (marked `shortcut:` in the code).
 - Not done in Phase 9: billing, usage limits per plan, onboarding and support.

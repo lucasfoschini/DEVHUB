@@ -58,7 +58,7 @@ test('providers: normalized resources for each provider', async () => {
     ['https://devhub-web-abc.vercel.app', 'READY', 'main'],
   )
 
-  // Personal + organization projects, deduplicated.
+  // Organization projects; the unscoped list (400 at Neon for org accounts) is not called.
   const neon = await json<{ projects: { id: string; branches: { isDefault: boolean }[] }[] }>(
     await api(cookie, 'GET', '/providers/neon/resources'),
   )

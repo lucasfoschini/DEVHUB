@@ -85,11 +85,7 @@ const routes: Record<string, unknown> = {
   },
   '/api/v2/users/me': { id: 'neon-user', email: 'owner@example.test' },
   '/api/v2/users/me/organizations': { organizations: [{ id: 'org-1', name: 'Team' }] },
-  '/api/v2/projects?limit=10': {
-    projects: [
-      { id: 'p-1', name: 'devhub', region_id: 'aws-sa-east-1', pg_version: 17, updated_at: 'x' },
-    ],
-  },
+  // No unscoped /api/v2/projects: Neon refuses it (400) for accounts in an organization.
   '/api/v2/projects?limit=10&org_id=org-1': {
     projects: [
       { id: 'p-1', name: 'devhub', region_id: 'aws-sa-east-1', pg_version: 17, updated_at: 'x' },

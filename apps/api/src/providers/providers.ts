@@ -264,11 +264,12 @@ async function resources(provider: Provider, get: Fetcher) {
       })),
     }
   }
-  // Neon lists personal projects without org_id and each organization's only with it.
+  // Neon answers 400 "org_id is required" to an unscoped project list once the account belongs
+  // to an organization, so the unscoped list is only for accounts without one.
   const { organizations } = await get<{ organizations: { id: string; name: string }[] }>(
     '/api/v2/users/me/organizations',
   )
-  const scopes = [null, ...organizations.slice(0, MAX_ITEMS)]
+  const scopes = organizations.length ? organizations.slice(0, MAX_ITEMS) : [null]
   const lists = await Promise.all(
     scopes.map(async (org) => {
       const q = org ? `&org_id=${encodeURIComponent(org.id)}` : ''

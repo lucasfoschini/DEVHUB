@@ -4,7 +4,7 @@
   "buildCommand": "pnpm --filter @devhub/design-tokens build && pnpm --filter @devhub/web build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://devhub-api.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://devhub-api-vfuy.onrender.com/api/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

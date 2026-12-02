@@ -6,7 +6,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env) {
   if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}`)
   const secret = source.BETTER_AUTH_SECRET!
   if (secret.length < 32) throw new Error('BETTER_AUTH_SECRET must be at least 32 characters')
-  const webOrigin = new URL(source.WEB_ORIGIN!).origin
+  const webOrigin = originOf(source.WEB_ORIGIN!)
   const port = Number(source.PORT ?? 3000)
   if (!Number.isInteger(port) || port <= 0) throw new Error('PORT must be a positive integer')
   // Loopback by default; a host behind its own proxy (Render) sets HOST=0.0.0.0 (ADR 0012).
@@ -31,6 +31,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env) {
       neon: source.NEON_API_BASE ?? 'https://console.neon.tech',
     },
   }
+}
+
+/** WEB_ORIGIN must be a full URL; a bare host is the usual mistake, so name the fix. */
+function originOf(value: string) {
+  if (!/^https?:\/\//i.test(value)) {
+    throw new Error(`WEB_ORIGIN must start with https:// (or http:// locally), got "${value}"`)
+  }
+  return new URL(value).origin
 }
 
 /** GitHub is optional: without GITHUB_CLIENT_ID the integration is reported as not configured.

@@ -42,3 +42,10 @@ test('GitHub is optional, but complete when enabled', () => {
   })
   assert.equal(env.github?.redirectUri, 'http://localhost:5173/api/integrations/github/callback')
 })
+
+test('WEB_ORIGIN without a scheme names the fix', () => {
+  assert.throws(
+    () => loadEnv({ ...valid, WEB_ORIGIN: 'devhub.vercel.app' }),
+    /must start with https:\/\//,
+  )
+})

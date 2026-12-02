@@ -110,8 +110,9 @@ export function GitCenterPage() {
         ) : !status.configured ? (
           <p className="mt-2 text-secondary">
             Integração não configurada no servidor. Defina <code>GITHUB_CLIENT_ID</code>,{' '}
-            <code>GITHUB_CLIENT_SECRET</code> e <code>ENCRYPTION_KEY</code> em{' '}
-            <code>apps/api/.env</code>.
+            <code>GITHUB_CLIENT_SECRET</code> e <code>ENCRYPTION_KEY</code> nas variáveis de
+            ambiente da API (<code>apps/api/.env</code> localmente; no painel da hospedagem em
+            produção).
           </p>
         ) : status.integration ? (
           <Connected

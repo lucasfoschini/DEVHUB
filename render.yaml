@@ -4,15 +4,18 @@ services:
   - type: web
     name: devhub-api
     runtime: node
-    # Monitors and automations run inside this process: a free instance sleeps and stops them.
-    plan: starter
+    # Free to start. It sleeps after ~15 min without requests, and monitors and automations run
+    # inside this process, so they stop while it sleeps. For 24/7 monitoring switch to `starter`
+    # and move the migration back to preDeployCommand: cd apps/api && npx prisma migrate deploy
+    plan: free
     region: virginia
     numInstances: 1
     buildCommand: >-
       npx -y pnpm@9.15.9 install --frozen-lockfile --prod=false --filter @devhub/api... &&
       npx -y pnpm@9.15.9 --filter @devhub/api build
-    preDeployCommand: cd apps/api && npx prisma migrate deploy
-    startCommand: cd apps/api && node --enable-source-maps dist/main.js
+    # Free instances have no pre-deploy step: migrations run before the server starts, so a
+    # failing migration keeps the new version from going live.
+    startCommand: cd apps/api && npx prisma migrate deploy && node --enable-source-maps dist/main.js
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:

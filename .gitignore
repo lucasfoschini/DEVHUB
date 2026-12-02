@@ -15,3 +15,18 @@ audit-screens/
 # Tauri (apps/desktop)
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+
+# Working documents kept on the maintainer's machine, not published:
+# product spec, roadmap, agent instructions, design references and notes, ADRs, threat model.
+/MASTER_PLAN.md
+/ROADMAP.md
+/AGENTS.md
+/CLAUDE.md
+/references/
+/docs/design/
+/docs/decisions/
+/docs/architecture/
+/docs/security/
+
+# Expo
+apps/mobile/.expo/

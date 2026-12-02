@@ -9,6 +9,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env) {
   const webOrigin = new URL(source.WEB_ORIGIN!).origin
   const port = Number(source.PORT ?? 3000)
   if (!Number.isInteger(port) || port <= 0) throw new Error('PORT must be a positive integer')
+  // Loopback by default; a host behind its own proxy (Render) sets HOST=0.0.0.0 (ADR 0012).
+  const host = source.HOST ?? '127.0.0.1'
   // Development and tests only: lets monitors reach private addresses (SSRF guard off).
   const allowPrivateMonitors = source.MONITOR_ALLOW_PRIVATE === 'true'
   return {
@@ -16,6 +18,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env) {
     secret,
     webOrigin,
     port,
+    host,
     allowPrivateMonitors,
     /** AES-256 key for stored credentials (integration tokens, Secrets Vault). Optional: features
      *  that need it answer 503 without it. */

@@ -8,10 +8,12 @@ const valid = {
   WEB_ORIGIN: 'http://localhost:5173/',
 }
 
-test('normalizes origin and defaults port', () => {
+test('normalizes origin, defaults port and loopback host', () => {
   const env = loadEnv(valid)
   assert.equal(env.webOrigin, 'http://localhost:5173')
   assert.equal(env.port, 3000)
+  assert.equal(env.host, '127.0.0.1')
+  assert.equal(loadEnv({ ...valid, HOST: '0.0.0.0' }).host, '0.0.0.0')
 })
 
 test('names every missing variable', () => {

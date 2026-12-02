@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "prisma generate && tsc -p tsconfig.build.json && node scripts/dev.mjs",
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "start": "node --env-file=.env --enable-source-maps dist/main.js",
+    "start": "node --env-file-if-exists=.env --enable-source-maps dist/main.js",
     "typecheck": "prisma generate && tsc -p tsconfig.json",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

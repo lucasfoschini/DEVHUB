@@ -21,8 +21,8 @@ async function bootstrap() {
   app.setGlobalPrefix('api')
   app.enableShutdownHooks()
 
-  // Loopback only until hosting and its proxy topology are decided (THREAT_MODEL.md).
-  await app.listen(env.port, '127.0.0.1')
+  // Loopback unless HOST says otherwise: production sits behind Render's proxy (ADR 0012).
+  await app.listen(env.port, env.host)
 }
 
 void bootstrap()

@@ -1,0 +1,40 @@
+# Render Blueprint for the DevHub API (ADR 0012). The web app is on Vercel and reaches this
+# service through its /api rewrite (apps/web/vercel.json), so cookies stay first-party.
+services:
+  - type: web
+    name: devhub-api
+    runtime: node
+    # Monitors and automations run inside this process: a free instance sleeps and stops them.
+    plan: starter
+    region: virginia
+    numInstances: 1
+    buildCommand: >-
+      npx -y pnpm@9.15.9 install --frozen-lockfile --prod=false --filter @devhub/api... &&
+      npx -y pnpm@9.15.9 --filter @devhub/api build
+    preDeployCommand: cd apps/api && npx prisma migrate deploy
+    startCommand: cd apps/api && node --enable-source-maps dist/main.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: HOST
+        value: 0.0.0.0
+      # The public web origin (your Vercel domain), e.g. https://devhub.example.com
+      - key: WEB_ORIGIN
+        sync: false
+      # Neon pooled URL (runtime) and direct URL (migrations).
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # 32 random bytes, base64. Keep a copy: losing it makes stored tokens unreadable.
+      - key: ENCRYPTION_KEY
+        sync: false
+      # Optional: GitHub OAuth App for production (callback: <WEB_ORIGIN>/api/integrations/github/callback).
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
